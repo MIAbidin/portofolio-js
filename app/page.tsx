@@ -72,6 +72,7 @@ export default function HomePage() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [education, setEducation] = useState<Experience | null>(null);
+  const [certCount, setCertCount] = useState(0);
 
   const yearsExp = useMemo(() => {
     if (!experiences.length) return '2+';
@@ -144,6 +145,9 @@ export default function HomePage() {
           const obj = setRes.data.reduce((acc: any, curr: any) => ({ ...acc, [curr.key]: curr.value }), {});
           setSettings(prev => ({ ...prev, ...obj }));
         }
+        const certRes = await fetch('/api/certifications').then(r => r.json());
+        if (certRes.data) setCertCount(certRes.data.length);
+
         setIsDataLoaded(true);
       } catch (err) {
         console.error('Fetch error:', err);
@@ -1088,8 +1092,8 @@ export default function HomePage() {
                     {[
                       { value:`${totalProjects}+`, label:'Projects',  color:cyber,    bg:'rgba(0,217,255,0.05)',   border:'rgba(0,217,255,0.2)' },
                       { value:yearsExp,                  label:'Yrs Exp',   color:purple,   bg:'rgba(124,58,237,0.05)', border:'rgba(124,58,237,0.2)' },
-                      { value:'3.83',                label:'GPA',       color:green,    bg:'rgba(16,185,129,0.05)', border:'rgba(16,185,129,0.2)' },
-                      { value:'4+',                  label:'Certs',     color:'#f59e0b',bg:'rgba(245,158,11,0.05)', border:'rgba(245,158,11,0.2)' },
+                      { value:s.gpa || '—',                label:'GPA',       color:green,    bg:'rgba(16,185,129,0.05)', border:'rgba(16,185,129,0.2)' },
+                      { value: certCount > 0 ? `${certCount}+` : '—', label:'Certs',     color:'#f59e0b',bg:'rgba(245,158,11,0.05)', border:'rgba(245,158,11,0.2)' },
                     ].map((st, i) => (
                       <motion.div key={st.label}
                         initial={{ opacity:0, scale:0.85 }} whileInView={{ opacity:1, scale:1 }}
@@ -1120,7 +1124,7 @@ export default function HomePage() {
                         { k:'"name"',       v:`"${s.hero_title}"`,                          c:'#fcd34d' },
                         { k:'"education"',  v:`"${education?.title || 'S1 Informatics'}"`,  c:'#f9a8d4' },
                         { k:'"university"', v:`"${education?.company || 'UMS'}"`,           c:textSec   },
-                        { k:'"gpa"',        v:'3.83',                                        c:green     },
+                        { k:'"gpa"',        v:s.gpa || '—',                                        c:green     },
                         { k:'"location"',   v:`"${s.contact_location||''}"`,                c:t?'#334155':'#e2e8f0' },
                         { k:'"available"',  v:'true',                                        c:green     },
                       ].map((line, i, arr) => (

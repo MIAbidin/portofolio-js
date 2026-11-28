@@ -85,7 +85,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
   const ownerRole     = owner.role     || 'IT Support & Developer';
   const statProjects  = `${projects.length}+`;
   const statExpYears  = experiences.length > 0 ? `${Math.max(1, Math.floor((Date.now() - new Date(experiences[experiences.length-1].start_date).getTime()) / (1000*60*60*24*365)))}+` : '2+';
-  const statGpa       = owner.gpa || '3.83';
+  const statGpa       = owner.gpa || '—';
   const statCerts     = `${certs.length > 0 ? certs.length : 4}+`;
   const hardSkills    = skills.filter(s => s.category === 'hard').map(s => s.name);
   const softSkills    = skills.filter(s => s.category === 'soft').map(s => s.name);

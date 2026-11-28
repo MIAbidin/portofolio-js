@@ -40,7 +40,8 @@ async function dbConnect() {
       await import('@/models/Skill');
       await import('@/models/Setting');
       await import('@/models/Message');
-      
+      await import('@/models/Certification');
+            
       console.log('✅ All models loaded:', Object.keys(mongoose.models).join(', '));
       
       return mongooseInstance;
