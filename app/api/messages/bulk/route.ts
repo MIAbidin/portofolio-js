@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Message from '@/models/Message';
+import { requireAdmin } from '@/lib/auth-guard';
 
 /**
  * PATCH /api/messages/bulk
  * Bulk update messages (mark multiple as read/unread)
  */
 export async function PATCH(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  
   try {
     await dbConnect();
     
@@ -53,6 +57,9 @@ export async function PATCH(request: NextRequest) {
  * Bulk delete messages
  */
 export async function DELETE(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  
   try {
     await dbConnect();
     

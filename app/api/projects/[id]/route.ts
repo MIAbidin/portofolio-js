@@ -1,6 +1,9 @@
+// app/api/projects/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Project from '@/models/Project';
+import { requireAdmin } from '@/lib/auth-guard';
+import { pickProjectFields } from '@/lib/project-fields';
 
 export async function GET(
   request: NextRequest,
@@ -12,18 +15,12 @@ export async function GET(
     const project = await Project.findById(id).populate('categoryId');
 
     if (!project) {
-      return NextResponse.json(
-        { success: false, error: 'Project not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: 'Project not found' }, { status: 404 });
     }
 
     return NextResponse.json({ success: true, data: project });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Failed to fetch project' },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ success: false, error: 'Failed to fetch project' }, { status: 500 });
   }
 }
 
@@ -31,6 +28,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     await dbConnect();
     const { id } = await params;
@@ -38,23 +38,17 @@ export async function PUT(
 
     const project = await Project.findByIdAndUpdate(
       id,
-      body,
+      pickProjectFields(body ?? {}),
       { new: true, runValidators: true }
     );
 
     if (!project) {
-      return NextResponse.json(
-        { success: false, error: 'Project not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: 'Project not found' }, { status: 404 });
     }
 
     return NextResponse.json({ success: true, data: project });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Failed to update project' },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ success: false, error: 'Failed to update project' }, { status: 500 });
   }
 }
 
@@ -62,24 +56,20 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     await dbConnect();
     const { id } = await params;
-
     const project = await Project.findByIdAndDelete(id);
 
     if (!project) {
-      return NextResponse.json(
-        { success: false, error: 'Project not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: 'Project not found' }, { status: 404 });
     }
 
     return NextResponse.json({ success: true, data: {} });
-  } catch (error) {
-    return NextResponse.json(
-      { success: false, error: 'Failed to delete project' },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ success: false, error: 'Failed to delete project' }, { status: 500 });
   }
 }

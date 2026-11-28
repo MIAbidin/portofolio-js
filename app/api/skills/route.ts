@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Skill from '@/models/Skill';
+import { requireAdmin } from '@/lib/auth-guard';
 
 /**
  * GET /api/skills
@@ -81,6 +82,8 @@ export async function GET(request: NextRequest) {
  * Create a new skill
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await dbConnect();
     

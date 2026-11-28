@@ -37,7 +37,11 @@ async function seedDatabase() {
 
     // ── 1. USERS ───────────────────────────────────────────────────────────────
     console.log('🌱 Seeding Users...');
-    const hashedPassword = await bcrypt.hash('admin123', 10);
+    const seedPassword = process.env.SEED_ADMIN_PASSWORD;
+    if (!seedPassword || seedPassword.length < 12) {
+      throw new Error('Isi SEED_ADMIN_PASSWORD (minimal 12 karakter) di .env.local sebelum menjalankan seed');
+    }
+    const hashedPassword = await bcrypt.hash(seedPassword, 12);
     const user = await User.create({
       name: 'Admin', email: 'admin@portfolio.com',
       password: hashedPassword, role: 'admin',

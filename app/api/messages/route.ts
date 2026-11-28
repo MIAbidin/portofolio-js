@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Message from '@/models/Message';
+import { requireAdmin } from '@/lib/auth-guard';
 
 /**
  * GET /api/messages
  * Fetch all messages with optional filtering
  */
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+    
   try {
     await dbConnect();
     

@@ -1,8 +1,10 @@
+import { requireAdmin } from '@/lib/auth-guard';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Project from '@/models/Project';
 import Category from '@/models/Category'; // ← PENTING!
 import mongoose from 'mongoose';
+import { pickProjectFields } from '@/lib/project-fields';
 
 export async function GET(request: NextRequest) {
   try {
@@ -57,10 +59,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await dbConnect();
     const body = await request.json();
-    const project = await Project.create(body);
+    const project = await Project.create(pickProjectFields(body ?? {}));
     
     return NextResponse.json({ success: true, data: project }, { status: 201 });
   } catch (error) {

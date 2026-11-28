@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Setting from '@/models/Setting';
+import { requireAdmin } from '@/lib/auth-guard';
 
 // GET /api/settings
 export async function GET(request: NextRequest) {
@@ -27,6 +28,9 @@ export async function GET(request: NextRequest) {
 
 // PUT /api/settings — upsert by key
 export async function PUT(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+    
   try {
     await dbConnect();
 
@@ -65,6 +69,9 @@ export async function PUT(request: NextRequest) {
 
 // POST /api/settings — create new key
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  
   try {
     await dbConnect();
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { put } from '@vercel/blob';
+import { requireAdmin } from '@/lib/auth-guard';
 
 const ALLOWED_FOLDERS = ['projects', 'icons'] as const;
 type Folder = typeof ALLOWED_FOLDERS[number];
@@ -10,6 +11,9 @@ const MAX_SIZE: Record<Folder, number> = {
 };
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+    
   try {
     const { searchParams } = new URL(request.url);
     const folder = (searchParams.get('folder') || 'projects') as Folder;

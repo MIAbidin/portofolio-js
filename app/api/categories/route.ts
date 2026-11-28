@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Category from '@/models/Category';
+import { requireAdmin } from '@/lib/auth-guard';
 
 /**
  * GET /api/categories
@@ -37,6 +38,9 @@ export async function GET(request: NextRequest) {
  * Create a new category
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+    
   try {
     await dbConnect();
     

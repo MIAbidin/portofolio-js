@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Skill from '@/models/Skill';
+import { requireAdmin } from '@/lib/auth-guard';
 
 // GET /api/skills/[id]
 export async function GET(
@@ -23,6 +24,8 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await dbConnect();
     const { id } = await params;
@@ -75,6 +78,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  
   try {
     await dbConnect();
     const { id } = await params;
