@@ -264,8 +264,18 @@ export default function ProjectForm({ initialData, categories, mode }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<ProjectFormData>({
     ...EMPTY, ...initialData,
-    completedAt: toDateInput(initialData?.completedAt),
-    techStack:   initialData?.techStack ?? [],
+    title:              initialData?.title              ?? '',
+    slug:               initialData?.slug               ?? '',
+    categoryId:         initialData?.categoryId         ?? '',
+    imagePath:          initialData?.imagePath          ?? '',
+    githubUrl:          initialData?.githubUrl          ?? '',
+    demoUrl:            initialData?.demoUrl            ?? '',
+    description:        initialData?.description        ?? '',
+    shortDescription:   initialData?.shortDescription   ?? '',
+    description_id:     initialData?.description_id     ?? '',
+    shortDescription_id:initialData?.shortDescription_id?? '',
+    completedAt:        toDateInput(initialData?.completedAt),
+    techStack:          initialData?.techStack          ?? [],
   });
 
   const [langTab,   setLangTab]  = useState<'en' | 'id'>('en');
@@ -286,38 +296,54 @@ export default function ProjectForm({ initialData, categories, mode }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true); setError(''); setSuccess('');
-
-    const payload = {
-      title:       form.title.trim(),
-      slug:        form.slug.trim(),
-      categoryId:  form.categoryId,
-      imagePath:   form.imagePath.trim(),
-      techStack:   form.techStack.filter(t => t.trim()),
-      githubUrl:   form.githubUrl.trim()  || null,
-      demoUrl:     form.demoUrl.trim()    || null,
-      isFeatured:  form.isFeatured,
-      order:       form.order,
-      completedAt: form.completedAt       || null,
-      description:         form.description.trim(),
-      shortDescription:    form.shortDescription.trim(),
-      description_id:      form.description_id.trim(),
-      shortDescription_id: form.shortDescription_id.trim(),
-    };
-
-    const url    = mode === 'create' ? '/api/projects' : `/api/projects/${initialData?._id}`;
-    const method = mode === 'create' ? 'POST' : 'PUT';
+    setSaving(true);
+    setError('');
+    setSuccess('');
 
     try {
-      const res  = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      // Helper: ubah null/undefined menjadi string kosong sebelum trim
+      const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+      const payload = {
+        title:               s(form.title),
+        slug:                s(form.slug),
+        categoryId:          form.categoryId,
+        imagePath:           s(form.imagePath),
+        techStack:           (form.techStack ?? []).filter(t => t && t.trim()),
+        githubUrl:           s(form.githubUrl) || null,
+        demoUrl:             s(form.demoUrl)   || null,
+        isFeatured:          form.isFeatured,
+        order:               form.order,
+        completedAt:         form.completedAt || null,
+        description:         s(form.description),
+        shortDescription:    s(form.shortDescription),
+        description_id:      s(form.description_id),
+        shortDescription_id: s(form.shortDescription_id),
+      };
+
+      const url    = mode === 'create' ? '/api/projects' : `/api/projects/${initialData?._id}`;
+      const method = mode === 'create' ? 'POST' : 'PUT';
+
+      const res  = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
       const data = await res.json();
-      if (!res.ok) { setError(data.error || 'Something went wrong.'); }
-      else {
-        setSuccess(mode === 'create' ? 'Project created!' : 'Changes saved!');
-        setTimeout(() => router.push('/admin/projects'), 800);
+
+      if (!res.ok) {
+        setError(data.error || 'Something went wrong.');
+        setSaving(false);
+        return;
       }
-    } catch { setError('Network error.'); }
-    finally  { setSaving(false); }
+
+      setSuccess(mode === 'create' ? 'Project created!' : 'Changes saved!');
+      setTimeout(() => router.push('/admin/projects'), 800);
+    } catch (err) {
+      console.error('Save project error:', err);
+      setError('Network error.');
+      setSaving(false);
+    }
   }
 
   async function handleDelete() {
