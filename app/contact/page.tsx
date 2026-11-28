@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/components/ThemeProvider';
 
@@ -69,6 +69,7 @@ export default function ContactPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const hpRef = useRef<HTMLInputElement>(null);
 
   // ── Validation ─────────────────────────────────────────
   const validate = (): boolean => {
@@ -90,12 +91,21 @@ export default function ContactPage() {
     if (!validate()) return;
     setStatus('loading');
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          senderName:  form.sender_name,
+          senderEmail: form.sender_email,
+          subject:     form.subject,
+          message:     form.message,
+          website:     hpRef.current?.value ?? '',
+        }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed');
+      }
       setStatus('success');
       setForm({ sender_name: '', sender_email: '', subject: '', message: '' });
       setErrors({});
@@ -552,6 +562,17 @@ export default function ContactPage() {
                       style={inputStyle('message', !!errors.message)}
                     />
                   </FieldGroup>
+
+                  {/* Honeypot: disembunyikan dari pengguna, bot biasanya mengisinya */}
+                  <input
+                    ref={hpRef}
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+                  />                  
 
                   {/* Footer row — stacks on mobile */}
                   <div className="submit-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, gap: 12 }}>
