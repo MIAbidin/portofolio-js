@@ -65,6 +65,7 @@ export async function GET() {
         end_date:    e.endDate?.toISOString().split('T')[0]   || '',
         is_current:  !e.endDate,
         description: (e.description || '').replace(/<[^>]*>/g, ''),
+        achievements: Array.isArray(e.achievements) ? e.achievements : [],
       })),
       educations: eduRecords.map(e => ({
         title:       e.title,

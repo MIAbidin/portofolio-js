@@ -24,6 +24,7 @@ export interface PptxPayload {
   experiences: {
     title: string; company: string; location: string;
     start_date: string; end_date: string; is_current: boolean; description: string;
+    achievements?: string[];
   }[];
   educations: {
     title: string; company: string; location: string;
@@ -86,7 +87,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
   const statProjects  = `${projects.length}+`;
   const statExpYears  = experiences.length > 0 ? `${Math.max(1, Math.floor((Date.now() - new Date(experiences[experiences.length-1].start_date).getTime()) / (1000*60*60*24*365)))}+` : '2+';
   const statGpa       = owner.gpa || '—';
-  const statCerts     = `${certs.length > 0 ? certs.length : 4}+`;
+    const statCerts     = `${certs.length}+`;
   const hardSkills    = skills.filter(s => s.category === 'hard').map(s => s.name);
   const softSkills    = skills.filter(s => s.category === 'soft').map(s => s.name);
 
@@ -252,9 +253,14 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
           s.addText(exp.location, { x:7.75,y:y+0.26,w:1.85,h:0.18,fontSize:6.5,fontFace:'Consolas',color:C.slateDeep,align:'right',margin:0 });
         s.addText(exp.company||'', { x:1.05,y:y+0.3,w:5.4,h:0.22,fontSize:9,fontFace:'Consolas',color:dc,margin:0 });
 
-        const desc = exp.description || '';
-        if (desc) {
-          s.addText(trunc(desc,200), { x:1.05,y:y+0.54,w:8.5,h:cardH-0.58,fontSize:7.5,fontFace:'Calibri',color:C.slate,valign:'top',margin:0 });
+        const items = (exp.achievements && exp.achievements.length > 0)
+          ? exp.achievements
+          : (exp.description ? [exp.description] : []);
+        if (items.length > 0) {
+          s.addText(
+            items.map((a, ai) => ({ text: trunc(a, 150), options: { bullet: true, breakLine: ai < items.length - 1, color: C.slate } })),
+            { x:1.05, y:y+0.54, w:8.5, h:cardH-0.58, fontSize:7.5, fontFace:'Calibri', valign:'top', margin:0, paraSpaceAfter:1 }
+          );
         }
       });
     }
