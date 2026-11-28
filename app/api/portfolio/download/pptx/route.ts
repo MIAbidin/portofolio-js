@@ -3,6 +3,7 @@
  * Portfolio PPTX download — inline generation, works on Vercel serverless.
  */
 
+import { loadPortfolioData } from '@/lib/portfolio-data';
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Project from '@/models/Project';
@@ -14,7 +15,7 @@ import { generatePptxBuffer, type PptxPayload } from '@/lib/pptx-generator';
 export async function GET() {
   try {
     await dbConnect();
-
+    const portfolio = await loadPortfolioData();
     // ── Fetch all data ────────────────────────────────────────────────────────
     const [settings, projects, skills, workExps, eduRecords] = await Promise.all([
       Setting.find({}),
@@ -31,7 +32,7 @@ export async function GET() {
       generated_at: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
       owner: {
         name:     s.hero_title     || 'Muhammad Irfan Abidin',
-        role:     'IT Support & Full Stack Developer',
+        role:     portfolio.headlineRole || 'IT Support & Full Stack Developer',
         about:    s.about_text     || '',
         email:    s.contact_email  || '',
         phone:    s.contact_phone  || '',
@@ -39,7 +40,7 @@ export async function GET() {
         github:   s.social_github  || '',
         linkedin: s.social_linkedin || '',
         instagram:s.social_instagram || '',
-        gpa:      '3.83',
+        gpa:      portfolio.gpa,
       },
       projects: projects.map(p => ({
         id:          p._id.toString(),
@@ -73,12 +74,7 @@ export async function GET() {
         end_date:    e.endDate?.toISOString().split('T')[0]   || '',
         description: (e.description || '').replace(/<[^>]*>/g, ''),
       })),
-      certifications: [
-        { name: 'Networking & Cybersecurity Basic', issuer: 'Cisco Academy', year: '2024' },
-        { name: 'Front End & Back End Web', issuer: 'MSIB Batch 6', year: '2024' },
-        { name: 'Machine Learning Engineer', issuer: 'DBS Foundation Coding Camp', year: '2024' },
-        { name: 'Data Science', issuer: 'Dicoding Indonesia', year: '2025' },
-      ],
+        certifications: portfolio.certifications,
     };
 
     // ── Generate PPTX inline (no exec, no filesystem) ─────────────────────────

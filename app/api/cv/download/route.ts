@@ -3,6 +3,7 @@
  * CV PDF download — inline generation, works on Vercel serverless.
  */
 
+import { loadPortfolioData } from '@/lib/portfolio-data';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import ProjectModel from '@/models/Project';
@@ -117,12 +118,8 @@ export async function GET(request: NextRequest) {
     }));
 
     // ── Certifications ────────────────────────────────────────────────────────
-    const certifications = [
-      { name: 'Networking & Cybersecurity Basic', issuer: 'Cisco Academy', year: '2024' },
-      { name: 'Front End & Back End Web', issuer: 'MSIB Batch 6', year: '2024' },
-      { name: 'Machine Learning Engineer', issuer: 'DBS Foundation Coding Camp', year: '2024' },
-      { name: 'Data Science', issuer: 'Dicoding Indonesia', year: '2025' },
-    ];
+    const portfolio = await loadPortfolioData();
+    const certifications = portfolio.certifications;
 
     // ── Assemble payload ──────────────────────────────────────────────────────
     const payload: CvPayload = {
@@ -134,13 +131,13 @@ export async function GET(request: NextRequest) {
       ),
       owner: {
         name:     ownerName,
-        role:     'IT Support & Full Stack Developer',
+        role:     lang === 'id' ? (portfolio.headlineRoleId || portfolio.headlineRole) : portfolio.headlineRole,
         about:    aboutText,
         email:    ownerEmail,
         phone:    ownerPhone,
         location: ownerLocation,
         linkedin: ownerLinkedin,
-        gpa:      '3.83',
+        gpa:      portfolio.gpa,
       },
       projects:       projectsData,
       skills:         skillsData,

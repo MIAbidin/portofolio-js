@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 type Lang = 'en' | 'id';
@@ -51,6 +51,7 @@ interface ExperienceView {
 }
 
 interface Certification {
+  _id?: string;
   name: string;
   issuer: string;
   year: string;
@@ -60,21 +61,18 @@ const UI: Record<Lang, {
   loading: string; back: string; downloadPdf: string;
   sections: { summary: string; education: string; experience: string; certifications: string; projects: string; skills: string; techSkills: string; softSkills: string; techStack: string; };
   present: string; gpa: string; github: string; demo: string; role: string;
-  aboutText: string; achievementsKey: string;
 }> = {
   en: {
     loading: 'Loading CV...', back: 'Back', downloadPdf: 'Download PDF',
     sections: { summary: 'PROFESSIONAL SUMMARY', education: 'EDUCATION', experience: 'WORK EXPERIENCE', certifications: 'CERTIFICATIONS', projects: 'SELECTED PROJECTS', skills: 'KEY SKILLS', techSkills: 'Technical Skills', softSkills: 'Soft Skills', techStack: 'Tech Stack' },
     present: 'Present', gpa: 'GPA', github: 'GitHub', demo: 'Demo',
     role: 'IT Support & Full Stack Developer',
-    aboutText: 'about_text', achievementsKey: 'achievements',
   },
   id: {
     loading: 'Memuat CV...', back: 'Kembali', downloadPdf: 'Unduh PDF',
     sections: { summary: 'RINGKASAN PROFESIONAL', education: 'PENDIDIKAN', experience: 'PENGALAMAN KERJA', certifications: 'SERTIFIKASI', projects: 'PROYEK PILIHAN', skills: 'KEAHLIAN UTAMA', techSkills: 'Keahlian Teknis', softSkills: 'Keahlian Non-Teknis', techStack: 'Teknologi' },
     present: 'Sekarang', gpa: 'IPK', github: 'GitHub', demo: 'Demo',
     role: 'IT Support & Full Stack Developer',
-    aboutText: 'about_text', achievementsKey: 'achievements_id',
   },
 };
 
@@ -97,6 +95,8 @@ function CVPreviewInner() {
   const [projects, setProjects]       = useState<Project[]>([]);
   const [skills, setSkills]           = useState<Skill[]>([]);
   const [settingsMap, setSettingsMap] = useState<Record<string, any>>({});
+  const [certifications, setCertifications] = useState<Certification[]>([]);
+  const [headline, setHeadline]       = useState({ role: '', roleId: '', gpa: '' });
 
   const L    = UI[lang];
   const isID = lang === 'id';
@@ -104,19 +104,28 @@ function CVPreviewInner() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [settingsRes, projectsRes, skillsRes, experiencesRes] = await Promise.all([
+        const [settingsRes, projectsRes, skillsRes, experiencesRes, certsRes] = await Promise.all([
           fetch('/api/settings').then(r => r.json()),
           fetch('/api/projects?featured=true').then(r => r.json()),
           fetch('/api/skills').then(r => r.json()),
           fetch('/api/experiences').then(r => r.json()),
+          fetch('/api/certifications').then(r => r.json()),
         ]);
+
         const sm = settingsRes.data?.reduce(
           (acc: any, curr: any) => ({ ...acc, [curr.key]: curr }), {}
         ) || {};
+
         setSettingsMap(sm);
+        setHeadline({
+          role:   sm.headline_role?.value    || '',
+          roleId: sm.headline_role_id?.value || '',
+          gpa:    sm.gpa?.value              || '',
+        });
         setProjects(projectsRes.data || []);
         setSkills(skillsRes.data || []);
         setRawExps(experiencesRes.data || []);
+        setCertifications(certsRes.data || []);
         setLoading(false);
       } catch (error) {
         console.error('Failed to fetch CV data:', error);
@@ -137,6 +146,10 @@ function CVPreviewInner() {
     settingsMap['contact_location']?.value_id || '',
     isID
   );
+
+  const ownerRole = isID
+    ? (headline.roleId || headline.role || L.role)
+    : (headline.role || L.role);
 
   const experiences: ExperienceView[] = rawExps
     .filter(e => e.type === 'work')
@@ -163,13 +176,6 @@ function CVPreviewInner() {
         isID
       ),
     }));
-
-  const certifications: Certification[] = [
-      { name: 'Networking & Cybersecurity Basic', issuer: 'Cisco Academy', year: '2024' },
-      { name: 'Front End & Back End Web', issuer: 'MSIB Batch 6', year: '2024' },
-      { name: 'Machine Learning Engineer', issuer: 'DBS Foundation Coding Camp', year: '2024' },
-      { name: 'Data Science', issuer: 'Dicoding Indonesia', year: '2025' },
-  ];
 
   const hardSkills = skills.filter(s => s.category === 'hard').map(s => s.name);
   const softSkills = skills.filter(s => s.category === 'soft').map(s => s.name);
@@ -287,7 +293,7 @@ function CVPreviewInner() {
             {/* HEADER */}
             <div className="cv-header">
               <h1 className="cv-owner-name">{ownerName}</h1>
-              <p className="cv-owner-role">{L.role}</p>
+              <p className="cv-owner-role">{ownerRole}</p>
               {contactItems.length > 0 && (
                 <div className="cv-contact">
                   {contactItems.map((item, i) => (
@@ -318,7 +324,7 @@ function CVPreviewInner() {
                       </div>
                       <span className="cv-entry-date">{formatDate(edu.startDate)}{(edu.startDate || edu.endDate) && ' – '}{edu.endDate ? formatDate(edu.endDate) : L.present}</span>
                     </div>
-                    <p className="cv-gpa">{L.gpa}: 3.83/4.00</p>
+                    {headline.gpa && <p className="cv-gpa">{L.gpa}: {headline.gpa}/4.00</p>}
                     {getAchievements(edu.achievements).length > 0 && (
                       <ul className="cv-bullets">{getAchievements(edu.achievements).map((item, i) => <li key={i}><span className="cv-bullet-dot">•</span><span>{item}</span></li>)}</ul>
                     )}
@@ -358,7 +364,7 @@ function CVPreviewInner() {
               <section className="cv-section">
                 <h2 className="cv-section-title">{L.sections.certifications}</h2>
                 {certifications.map((cert, i) => (
-                  <div key={i} className="cv-entry-header" style={{ marginBottom: '0.45rem' }}>
+                  <div key={cert._id ?? i} className="cv-entry-header" style={{ marginBottom: '0.45rem' }}>
                     <div className="cv-entry-left">
                       <span className="cv-entry-title">{cert.name}</span>
                       <span className="cv-entry-meta">{cert.issuer}</span>
