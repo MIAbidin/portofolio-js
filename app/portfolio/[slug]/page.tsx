@@ -18,6 +18,7 @@ interface Project {
   demoUrl?: string;
   isFeatured: boolean;
   imagePath: string;
+  gallery?: string[];  
   categoryId?: { _id: string; name: string; slug: string; };
   createdAt: string;
 }
@@ -271,6 +272,24 @@ export default function PortfolioDetailPage() {
                 </div>
               </motion.div>
 
+              {project.gallery && project.gallery.length > 0 && (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}
+                  style={{ marginBottom: 'clamp(20px,5vw,32px)' }}>
+                  <h2 style={{ fontFamily: 'Syne, sans-serif', fontSize: 'clamp(15px,3vw,18px)', fontWeight: 700, color: textPri, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ width: 3, height: 20, background: cyber, display: 'inline-block', flexShrink: 0 }} />
+                    Galeri
+                  </h2>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
+                    {project.gallery.map((url, i) => (
+                      <a key={`${url}-${i}`} href={url} target="_blank" rel="noreferrer" style={{ display: 'block', border: `1px solid ${borderSub}` }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt={`${project.title} ${i + 1}`} loading="lazy" style={{ width: '100%', height: 120, objectFit: 'cover', display: 'block' }} />
+                      </a>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+              
               {/* Action Buttons */}
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
                 style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>

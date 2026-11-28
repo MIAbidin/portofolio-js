@@ -5,6 +5,7 @@ export interface IProject extends Document {
   title:            string;   // language-neutral
   slug:             string;
   imagePath:        string;
+  gallery:          string[];
   techStack:        string[]; // language-neutral
   githubUrl?:       string;
   demoUrl?:         string;
@@ -30,6 +31,7 @@ const ProjectSchema = new Schema<IProject>(
     title:       { type: String, required: true },
     slug:        { type: String, required: true, unique: true },
     imagePath:   { type: String, default: '' },
+    gallery:     { type: [String], default: [] },
     techStack:   { type: [String], default: [] },
     githubUrl:   { type: String },
     demoUrl:     { type: String },

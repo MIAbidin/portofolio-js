@@ -1,6 +1,6 @@
 // lib/project-fields.ts
 export const PROJECT_FIELDS = [
-  'title', 'slug', 'categoryId', 'imagePath', 'techStack',
+  'title', 'slug', 'categoryId', 'imagePath', 'gallery', 'techStack',
   'githubUrl', 'demoUrl', 'isFeatured', 'order', 'completedAt',
   'description', 'shortDescription', 'description_id', 'shortDescription_id',
 ] as const;

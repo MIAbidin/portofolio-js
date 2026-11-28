@@ -10,6 +10,7 @@ export interface ProjectFormData {
   slug:        string;
   categoryId:  string;
   imagePath:   string;
+  gallery:     string[];  
   techStack:   string[];
   githubUrl:   string;
   demoUrl:     string;
@@ -38,7 +39,7 @@ interface Props {
 }
 
 const EMPTY: ProjectFormData = {
-  title: '', slug: '', categoryId: '', imagePath: '',
+  title: '', slug: '', categoryId: '', imagePath: '', gallery: [],
   techStack: [], githubUrl: '', demoUrl: '',
   isFeatured: false, order: 0, completedAt: '',
   description: '', shortDescription: '',
@@ -259,6 +260,84 @@ function ImageInput({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
+// ── Gallery Input (upload banyak gambar) ─────────────────────────────────────
+function GalleryInput({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr]             = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+
+    setErr('');
+    setUploading(true);
+    const urls: string[] = [];
+
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) { setErr(`${file.name} bukan gambar.`); continue; }
+        if (file.size > 5 * 1024 * 1024)     { setErr(`${file.name} melebihi 5MB.`); continue; }
+
+        const fd = new FormData();
+        fd.append('file', file);
+        const res  = await fetch('/api/upload?folder=projects', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.url) { setErr(data.error || `Upload ${file.name} gagal.`); continue; }
+        urls.push(data.url);
+      }
+      if (urls.length > 0) onChange([...value, ...urls]);
+    } catch {
+      setErr('Network error saat upload.');
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  }
+
+  return (
+    <div>
+      <div
+        onClick={() => !uploading && fileRef.current?.click()}
+        style={{
+          border: '2px dashed rgba(0,217,255,0.2)',
+          background: 'rgba(0,217,255,0.02)',
+          padding: '18px 16px',
+          textAlign: 'center',
+          cursor: uploading ? 'not-allowed' : 'pointer',
+        }}
+      >
+        <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.72rem', color: uploading ? '#00d9ff' : '#475569' }}>
+          {uploading ? 'Uploading...' : 'Klik untuk pilih beberapa gambar · JPG, PNG, WebP · max 5MB per file'}
+        </div>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleFiles} style={{ display: 'none' }} />
+
+      {err && (
+        <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.68rem', color: '#ef4444', marginTop: 6 }}>⚠ {err}</div>
+      )}
+
+      {value.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 8, marginTop: 10 }}>
+          {value.map((url, i) => (
+            <div key={`${url}-${i}`} style={{ position: 'relative' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" style={{ width: '100%', height: 70, objectFit: 'cover', border: '1px solid rgba(0,217,255,0.15)', display: 'block' }} />
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((_, x) => x !== i))}
+                style={{ position: 'absolute', top: 4, right: 4, background: 'rgba(0,0,0,0.7)', border: '1px solid rgba(239,68,68,0.5)', color: '#ef4444', cursor: 'pointer', padding: '1px 6px', fontSize: '0.65rem' }}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Form ─────────────────────────────────────────────────────────────────
 export default function ProjectForm({ initialData, categories, mode }: Props) {
   const router = useRouter();
@@ -319,6 +398,7 @@ export default function ProjectForm({ initialData, categories, mode }: Props) {
         shortDescription:    s(form.shortDescription),
         description_id:      s(form.description_id),
         shortDescription_id: s(form.shortDescription_id),
+        gallery:             (form.gallery ?? []).filter(g => g && g.trim()),
       };
 
       const url    = mode === 'create' ? '/api/projects' : `/api/projects/${initialData?._id}`;
@@ -436,6 +516,11 @@ export default function ProjectForm({ initialData, categories, mode }: Props) {
                 {lbl('Project Image')}
                 <ImageInput value={form.imagePath} onChange={v => set('imagePath', v)} />
               </div>
+
+              <div style={{ marginBottom: 14 }}>
+                {lbl('Galeri (opsional)')}
+                <GalleryInput value={form.gallery ?? []} onChange={v => set('gallery', v)} />
+              </div>              
 
               {/* Tech Stack */}
               <div style={{ marginBottom: 14 }}>
