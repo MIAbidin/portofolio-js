@@ -35,10 +35,41 @@ export async function PUT(
     await dbConnect();
     const { id } = await params;
     const body = await request.json();
+    const fields = pickProjectFields(body ?? {});
+
+    // Jika order berubah dan bentrok dengan project lain, tukar urutannya
+    if (fields.order !== undefined) {
+      const newOrder = Number(fields.order);
+
+      if (Number.isNaN(newOrder)) {
+        return NextResponse.json(
+          { success: false, error: 'Display order harus berupa angka' },
+          { status: 400 }
+        );
+      }
+
+      const current = await Project.findById(id).select('order');
+      if (!current) {
+        return NextResponse.json({ success: false, error: 'Project not found' }, { status: 404 });
+      }
+
+      const oldOrder = current.order;
+
+      if (newOrder !== oldOrder) {
+        const other = await Project.findOne({ order: newOrder, _id: { $ne: id } });
+
+        if (other) {
+          // Project lain yang memakai urutan tujuan ambil urutan lama project ini
+          await Project.updateOne({ _id: other._id }, { $set: { order: oldOrder } });
+        }
+      }
+
+      fields.order = newOrder;
+    }
 
     const project = await Project.findByIdAndUpdate(
       id,
-      pickProjectFields(body ?? {}),
+      fields,
       { new: true, runValidators: true }
     );
 
