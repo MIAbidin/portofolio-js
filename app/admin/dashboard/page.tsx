@@ -216,7 +216,7 @@ export default function DashboardPage() {
           {[
             {href:'/admin/projects/new',    label:'New Project',    cls:'db-bp'},
             {href:'/admin/experiences/new', label:'New Experience', cls:'db-bg'},
-            {href:'/admin/skills/new',      label:'New Skill',      cls:'db-bg'},
+            {href:'/admin/skills',          label:'Manage Skills',  cls:'db-bg'},
           ].map(b => (
             <Link key={b.href} href={b.href} className={`db-btn ${b.cls}`}>
               <svg style={{width:12,height:12}} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -265,7 +265,7 @@ export default function DashboardPage() {
             : msgs.length === 0
               ? <div className="db-empty">No messages yet.</div>
               : msgs.map(m => (
-                  <Link key={m._id} href={`/admin/messages/${m._id}`} className="db-mr">
+                  <Link key={m._id} href="/admin/messages" className="db-mr">
                     <div className={`db-mav${!m.isRead?' db-mav-u':''}`}>
                       <span style={{fontFamily:'DM Mono,monospace',fontSize:'.72rem',color:m.isRead?'#475569':'#00d9ff'}}>
                         {m.senderName.charAt(0).toUpperCase()}
@@ -320,7 +320,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="db-pa">
-                      <Link href={`/admin/projects/${p._id}/edit`} className="db-pact">
+                      <Link href={`/admin/projects/${p._id}`} className="db-pact">
                         <svg style={{width:13,height:13}} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                         </svg>
