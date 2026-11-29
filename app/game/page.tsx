@@ -55,6 +55,9 @@ export default function GamePage() {
     let score = 0, highScore = parseInt(localStorage.getItem('cmd_hi') || '0');
     let lives = 3, level = 1;
     let frame = 0;
+    let scoreSaved = false;
+    const ac = new AbortController();
+    let levelTimer: ReturnType<typeof setTimeout> | undefined;
 
     const C = {
       bg:'#050811', grid:'rgba(0,217,255,0.03)',
@@ -266,7 +269,8 @@ export default function GamePage() {
     }
 
     function saveLb(){
-      if(score===0) return;
+      if(score===0 || scoreSaved) return;
+      scoreSaved=true;
       let data:LeaderboardEntry[]=JSON.parse(localStorage.getItem('cmd_lb')||'[]');
       data.push({score,level,date:new Date().toLocaleDateString('id')});
       data.sort((a,b)=>b.score-a.score);
@@ -276,7 +280,7 @@ export default function GamePage() {
     }
 
     function startGame(){
-      score=0;lives=3;level=1;
+      score=0;lives=3;level=1;scoreSaved=false;
       player.x=BASE_W/2;player.bullets=[];enemyBullets=[];
       particles=[];floaters=[];ufo=null;ufoTimer=0;
       initEnemies();initBarriers();state=STATE.PLAYING;
@@ -295,23 +299,26 @@ export default function GamePage() {
 
     gameRef.current={start:startGame,restart:restartGame,pause:togglePause};
 
-    canvas.addEventListener('click',()=>{if(state===STATE.MENU||state===STATE.GAMEOVER||state===STATE.WIN)startGame();});
+    canvas.addEventListener('click',()=>{if(state===STATE.MENU||state===STATE.GAMEOVER||state===STATE.WIN)startGame();},{signal:ac.signal});
 
     // Mobile touch
     const btnLeft  = document.getElementById('btn-left');
     const btnRight = document.getElementById('btn-right');
     const btnFire  = document.getElementById('btn-fire');
+    const touchOpt = { signal: ac.signal, passive: false } as AddEventListenerOptions;
+    const clickOpt = { signal: ac.signal };
+
     function addHold(el:HTMLElement|null,setFn:(v:boolean)=>void){
       if(!el) return;
-      el.addEventListener('touchstart',e=>{e.preventDefault();setFn(true);},{passive:false});
-      el.addEventListener('touchend',  e=>{e.preventDefault();setFn(false);},{passive:false});
-      el.addEventListener('mousedown', ()=>setFn(true));
-      el.addEventListener('mouseup',   ()=>setFn(false));
+      el.addEventListener('touchstart',e=>{e.preventDefault();setFn(true);},touchOpt);
+      el.addEventListener('touchend',  e=>{e.preventDefault();setFn(false);},touchOpt);
+      el.addEventListener('mousedown', ()=>setFn(true),clickOpt);
+      el.addEventListener('mouseup',   ()=>setFn(false),clickOpt);
     }
     addHold(btnLeft, v=>touchLeft=v);
     addHold(btnRight,v=>touchRight=v);
-    btnFire?.addEventListener('touchstart',e=>{e.preventDefault();handleFire();},{passive:false});
-    btnFire?.addEventListener('click',handleFire);
+    btnFire?.addEventListener('touchstart',e=>{e.preventDefault();handleFire();},touchOpt);
+    btnFire?.addEventListener('click',handleFire,clickOpt);
 
     // ── Update ──
     function update(){
@@ -375,7 +382,7 @@ export default function GamePage() {
           return !hit;
         });
       }
-      if(alive.length===0){explode(BASE_W/2,BASE_H/2,C.cyan,30);setTimeout(nextLevel,1200);state=STATE.WIN;}
+      if(alive.length===0){explode(BASE_W/2,BASE_H/2,C.cyan,30);levelTimer=setTimeout(nextLevel,1200);state=STATE.WIN;}
       updateParticles();updateFloaters();
       if(frame%10===0){updateSidebar();if(score>highScore)highScore=score;}
     }
@@ -415,6 +422,8 @@ export default function GamePage() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      ac.abort();
+      clearTimeout(levelTimer);
       window.removeEventListener('resize',resize);
       document.removeEventListener('keydown',handleKeyDown);
       document.removeEventListener('keyup',handleKeyUp);
@@ -433,7 +442,6 @@ export default function GamePage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
         .game-scanline{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:2;border-radius:8px;}
         .game-crt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.4) 100%);pointer-events:none;z-index:3;border-radius:8px;}
         .pixel-border{box-shadow:0 0 0 1px rgba(0,217,255,0.3),0 0 20px rgba(0,217,255,0.1),inset 0 0 20px rgba(0,0,0,0.5);}

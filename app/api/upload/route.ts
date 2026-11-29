@@ -36,6 +36,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'File must be an image (PNG, JPG, SVG, WebP, etc.)' }, { status: 400 });
     }
 
+    // Tolak SVG karena bisa berisi script
+    if (isSvg || file.type === 'image/svg+xml') {
+      return NextResponse.json(
+        { error: 'SVG tidak diizinkan. Gunakan PNG atau WebP.' },
+        { status: 400 }
+      );
+    }
+        
     // Validate size per folder
     if (file.size > MAX_SIZE[folder]) {
       const mb = MAX_SIZE[folder] / 1024 / 1024;

@@ -58,7 +58,12 @@ export default function LoginPage() {
     });
 
     if (res?.error) {
-      setErrors({ general: 'These credentials do not match our records.' });
+      const isRateLimited = res.error.includes('Too many attempts');
+      setErrors({
+        general: isRateLimited
+          ? 'Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.'
+          : 'These credentials do not match our records.',
+      });
     } else {
       setStatus('Authentication successful. Redirecting…');
       router.push('/admin/dashboard');

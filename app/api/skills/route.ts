@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Skill from '@/models/Skill';
 import { requireAdmin } from '@/lib/auth-guard';
+import { escapeRegex } from '@/lib/utils';
 
 /**
  * GET /api/skills
@@ -138,7 +139,7 @@ export async function POST(request: NextRequest) {
 
     // Check for duplicate skill name
     const existingSkill = await Skill.findOne({ 
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') } 
+      name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, 'i') }
     });
     
     if (existingSkill) {

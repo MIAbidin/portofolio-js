@@ -4,11 +4,15 @@
  * Works on Vercel serverless. Requires: npm install pptxgenjs
  */
 
+import type { PptxLabels } from './pptx-labels';
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const pptxgen = require('pptxgenjs');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 export interface PptxPayload {
+  lang: 'en' | 'id';
+  labels: PptxLabels;
   generated_at: string;
   owner: {
     name: string; role: string; about: string;
@@ -74,6 +78,7 @@ function dots(s: any, cols: number, rows: number, x0: number, y0: number, gx: nu
 // ── Main export ───────────────────────────────────────────────────────────────
 export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Array> {
   const brandName   = 'Portfolio';
+  const L           = payload.labels;
   const generatedAt = payload.generated_at || new Date().toLocaleDateString('id-ID');
   const owner       = payload.owner || {} as PptxPayload['owner'];
   const projects    = payload.projects || [];
@@ -132,7 +137,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
 
     s.addShape(RECT, { x:0.28,y:0.3,w:1.9,h:0.26,fill:{color:C.green,transparency:88},line:{color:C.green,width:0.5} });
     s.addShape(OVAL,      { x:0.38,y:0.39,w:0.09,h:0.09,fill:{color:C.green},line:{color:C.green,width:0} });
-    s.addText('AVAILABLE FOR HIRE', { x:0.51,y:0.3,w:1.64,h:0.26,fontSize:7,fontFace:'Consolas',color:C.green,bold:true,valign:'middle',charSpacing:1,margin:0 });
+    s.addText(L.availableForHire, { x:0.51,y:0.3,w:1.64,h:0.26,fontSize:7,fontFace:'Consolas',color:C.green,bold:true,valign:'middle',charSpacing:1,margin:0 });
 
     const parts = ownerName.split(' ');
     s.addText(parts[0]||ownerName,      { x:0.23,y:0.66,w:5.9,h:0.82,fontSize:50,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
@@ -170,7 +175,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
 
     s.addShape(RECT, { x:0,y:0,w:3.85,h:5.625,fill:{color:C.bgCard},line:{color:C.bgCard,width:0} });
     s.addShape(RECT, { x:3.85,y:0,w:0.02,h:5.625,fill:{color:C.cyber,transparency:70},line:{color:C.cyber,width:0} });
-    chip(s,'ABOUT ME',0.2,0.22);
+    chip(s,L.aboutChip,0.2,0.22);
 
     s.addShape(RECT, { x:0.2,y:0.55,w:3.45,h:4.65,fill:{color:C.bg},line:{color:C.cyber,width:0.3},shadow:shadow() });
     s.addShape(RECT, { x:0.2,y:0.55,w:3.45,h:0.05,fill:{color:C.cyber},line:{color:C.cyber,width:0} });
@@ -197,7 +202,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
     s.addText('Open to Opportunities', { x:0.8,y:4.9,w:2.4,h:0.24,fontSize:8,fontFace:'Consolas',color:C.green,valign:'middle',bold:true,margin:0 });
 
     chip(s,'PROFILE',4.1,0.22);
-    s.addText('About Me', { x:4.1,y:0.5,w:5.65,h:0.5,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
+    s.addText(L.aboutTitle, { x:4.1,y:0.5,w:5.65,h:0.5,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
     rule(s,4.1,1.06,5.65,C.cyber,60);
 
     const bio = owner.about || `${ownerName} adalah seorang ${ownerRole}.`;
@@ -226,8 +231,8 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
       const s = pres.addSlide();
       s.background = { color: C.bg };
       s.addShape(RECT, { x:0,y:0,w:10,h:0.07,fill:{color:C.purple},line:{color:C.purple,width:0} });
-      chip(s,totalPages>1?`CAREER  ${pageNum}/${totalPages}`:'CAREER',0.4,0.18,1.8);
-      s.addText('Work Experience', { x:0.4,y:0.46,w:9.2,h:0.5,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
+      chip(s,totalPages>1?`${L.careerChip}  ${pageNum}/${totalPages}`:L.careerChip,0.4,0.18,1.8);
+      s.addText(L.workTitle, { x:0.4,y:0.46,w:9.2,h:0.5,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
       rule(s,0.4,1.01,9.2,C.purple,60);
 
       const count = expList.length||1, AREA_Y=1.12, AREA_H=4.18, GAP=0.09;
@@ -247,7 +252,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
           s.addShape(RECT, { x:6.7,y:y+0.07,w:0.9,h:0.21,fill:{color:C.green,transparency:88},line:{color:C.green,width:0.5} });
           s.addText('● NOW', { x:6.7,y:y+0.07,w:0.9,h:0.21,fontSize:7,fontFace:'Consolas',color:C.green,align:'center',valign:'middle',bold:true,charSpacing:1,margin:0 });
         }
-        const period = `${fmtDate(exp.start_date)} — ${exp.end_date?fmtDate(exp.end_date):'Present'}`;
+        const period = `${fmtDate(exp.start_date)} — ${exp.end_date?fmtDate(exp.end_date):L.present}`;
         s.addText(period, { x:7.75,y:y+0.07,w:1.85,h:0.2,fontSize:7,fontFace:'Consolas',color:C.slateDeep,align:'right',margin:0 });
         if (exp.location)
           s.addText(exp.location, { x:7.75,y:y+0.26,w:1.85,h:0.18,fontSize:6.5,fontFace:'Consolas',color:C.slateDeep,align:'right',margin:0 });
@@ -278,8 +283,8 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
     s.background = { color: C.bg };
     s.addShape(RECT, { x:7.1,y:0,w:2.9,h:5.625,fill:{color:C.bgCard},line:{color:C.bgCard,width:0} });
 
-    chip(s,'EDUCATION',0.4,0.18);
-    s.addText('Education &\nCertifications', { x:0.4,y:0.46,w:6.5,h:0.95,fontSize:26,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
+    chip(s,L.educationChip,0.4,0.18);
+    s.addText(L.educationTitle, { x:0.4,y:0.46,w:6.5,h:0.95,fontSize:26,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
     rule(s,0.4,1.47,6.5,C.green,60);
 
     educations.slice(0,2).forEach((edu,i) => {
@@ -289,7 +294,7 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
       s.addShape(RECT, { x:0.4,y:ey,w:0.07,h:eh,fill:{color:co},line:{color:co,width:0} });
       s.addText(`🎓  ${edu.title||''}`, { x:0.62,y:ey+0.07,w:5.9,h:0.28,fontSize:12,fontFace:'Calibri',color:C.white,bold:true,margin:0 });
       s.addText(edu.company||'', { x:0.62,y:ey+0.35,w:5.9,h:0.22,fontSize:9,fontFace:'Consolas',color:co,margin:0 });
-      s.addText(`${fmtDate(edu.start_date)} – ${edu.end_date?fmtDate(edu.end_date):'Present'}${edu.location?'  |  '+edu.location:''}`,
+      s.addText(`${fmtDate(edu.start_date)} – ${edu.end_date?fmtDate(edu.end_date):L.present}${edu.location?'  |  '+edu.location:''}`,
         { x:0.62,y:ey+0.56,w:5.9,h:0.2,fontSize:8,fontFace:'Consolas',color:C.slateDeep,margin:0 });
       if (edu.description)
         s.addText(trunc(edu.description,120), { x:0.62,y:ey+0.82,w:6.1,h:eh-0.9,fontSize:7.5,fontFace:'Calibri',color:C.slate,valign:'top',margin:0 });
@@ -317,13 +322,13 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
     const s = pres.addSlide();
     s.background = { color: C.bg };
     s.addShape(RECT, { x:0,y:0,w:10,h:0.07,fill:{color:C.cyber},line:{color:C.cyber,width:0} });
-    chip(s,'CAPABILITIES',0.4,0.18);
-    s.addText('Technical Arsenal', { x:0.4,y:0.46,w:9.2,h:0.5,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
+    chip(s,L.capabilitiesChip,0.4,0.18);
+    s.addText(L.arsenalTitle, { x:0.4,y:0.46,w:9.2,h:0.5,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,margin:0 });
     rule(s,0.4,1.0,9.2,C.cyber,60);
 
     const cats = hardSkills.length > 0 ? [
-      {title:'Hard Skills', color:C.cyber,  skills:hardSkills.slice(0,8)},
-      {title:'Soft Skills', color:C.purple, skills:softSkills.slice(0,8)},
+      {title:L.hardSkills, color:C.cyber,  skills:hardSkills.slice(0,8)},
+      {title:L.softSkills, color:C.purple, skills:softSkills.slice(0,8)},
     ] : [
       {title:'IT Support & Infrastructure',color:C.cyber,  skills:['Hardware Troubleshooting','Network LAN/WAN','Windows OS','CCTV Install','Email Server','Preventive Maintenance','IT Asset Management','VoIP Systems']},
       {title:'Programming & Web Dev',      color:C.purple, skills:['PHP / Laravel','Python','JavaScript','MySQL','Tailwind CSS','Git','REST API','HTML5 / CSS3']},
@@ -337,9 +342,9 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
       s.addShape(RECT, { x,y,w:cw,h:0.04,fill:{color:cat.color,transparency:50},line:{color:cat.color,width:0} });
       s.addText(cat.title, { x:x+0.16,y:y+0.07,w:cw-0.22,h:0.26,fontSize:10,fontFace:'Arial Black',color:cat.color,bold:true,margin:0 });
       rule(s,x+0.16,y+0.36,cw-0.26,cat.color,70);
-      const half=Math.ceil(sk.length/2), L=sk.slice(0,half), R=sk.slice(half);
-      if (L.length>0) s.addText(L.map((n,si) => ({text:n,options:{bullet:true,breakLine:si<L.length-1,color:C.slate}})),{x:x+0.16,y:y+0.44,w:cw/2-0.1,h:ch-0.52,fontSize:8,fontFace:'Calibri',valign:'top',margin:0,paraSpaceAfter:1});
-      if (R.length>0) s.addText(R.map((n,si) => ({text:n,options:{bullet:true,breakLine:si<R.length-1,color:C.slate}})),{x:x+cw/2+0.06,y:y+0.44,w:cw/2-0.22,h:ch-0.52,fontSize:8,fontFace:'Calibri',valign:'top',margin:0,paraSpaceAfter:1});
+      const half=Math.ceil(sk.length/2), colL=sk.slice(0,half), colR=sk.slice(half);
+      if (colL.length>0) s.addText(colL.map((n,si) => ({text:n,options:{bullet:true,breakLine:si<colL.length-1,color:C.slate}})),{x:x+0.16,y:y+0.44,w:cw/2-0.1,h:ch-0.52,fontSize:8,fontFace:'Calibri',valign:'top',margin:0,paraSpaceAfter:1});
+      if (colR.length>0) s.addText(colR.map((n,si) => ({text:n,options:{bullet:true,breakLine:si<colR.length-1,color:C.slate}})),{x:x+cw/2+0.06,y:y+0.44,w:cw/2-0.22,h:ch-0.52,fontSize:8,fontFace:'Calibri',valign:'top',margin:0,paraSpaceAfter:1});
     });
   }
 
@@ -421,9 +426,9 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
     s.background = { color: C.bg };
     s.addShape(RECT,{x:1.1,y:0.42,w:7.8,h:4.96,fill:{color:C.bgCard},line:{color:C.cyber,width:0.5},shadow:shadow()});
     s.addShape(RECT,{x:1.1,y:0.42,w:7.8,h:0.06,fill:{color:C.cyber}, line:{color:C.cyber, width:0}});
-    chip(s,"LET'S CONNECT",4.15,0.57,1.7);
-    s.addText('Got a project in mind?',{x:1.3,y:0.93,w:7.4,h:0.55,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,align:'center',margin:0});
-    s.addText('Mari diskusi dan wujudkan ide kamu menjadi solusi nyata.',{x:1.3,y:1.53,w:7.4,h:0.3,fontSize:11,fontFace:'Calibri',color:C.slate,align:'center',margin:0});
+    chip(s,L.connectChip,4.15,0.57,2.2);
+    s.addText(L.connectTitle,{x:1.3,y:0.93,w:7.4,h:0.55,fontSize:28,fontFace:'Arial Black',color:C.white,bold:true,align:'center',margin:0});
+    s.addText(L.connectSub,{x:1.3,y:1.53,w:7.4,h:0.3,fontSize:11,fontFace:'Calibri',color:C.slate,align:'center',margin:0});
     rule(s,2.5,1.92,5.0,C.cyber,60);
 
     const contactItems = [
@@ -446,8 +451,8 @@ export async function generatePptxBuffer(payload: PptxPayload): Promise<Uint8Arr
 
     const rowsUsed = Math.ceil(contactItems.length/CC);
     const bottomY  = 2.07 + rowsUsed*0.73 + 0.18;
-    s.addText('Open to full-time roles, internships, freelance projects & collaborations.',{x:1.3,y:bottomY,w:7.4,h:0.28,fontSize:9,fontFace:'Consolas',color:C.slateDeep,align:'center',margin:0});
-    s.addText('AVAILABLE FOR HIRE',{x:1.3,y:bottomY+0.48,w:7.4,h:0.28,fontSize:10,fontFace:'Consolas',color:C.green,align:'center',bold:true,charSpacing:2,margin:0});
+    s.addText(L.connectFooter,{x:1.3,y:bottomY,w:7.4,h:0.28,fontSize:9,fontFace:'Consolas',color:C.slateDeep,align:'center',margin:0});
+    s.addText(L.availableForHire,{x:1.3,y:bottomY+0.48,w:7.4,h:0.28,fontSize:10,fontFace:'Consolas',color:C.green,align:'center',bold:true,charSpacing:2,margin:0});
     s.addText(`Generated by ${brandName}  ·  ${generatedAt}`,{x:1.3,y:5.35,w:7.4,h:0.2,fontSize:7.5,fontFace:'Consolas',color:C.slateDeep,align:'center',margin:0});
   }
 

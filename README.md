@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portofolio Muhammad Irfan Abidin (miabidin.dev)
 
-## Getting Started
+Website portofolio pribadi dengan panel admin untuk mengelola konten.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js (App Router) dan React
+- MongoDB dengan Mongoose
+- NextAuth (credentials) untuk login admin
+- Framer Motion untuk animasi
+- Vercel Blob untuk penyimpanan gambar
+- pdfkit (CV PDF) dan pptxgenjs (portofolio PPTX)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menjalankan secara lokal
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependency:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Buat file `.env.local` dengan variabel berikut:
 
-To learn more about Next.js, take a look at the following resources:
+   | Variabel | Wajib | Keterangan |
+   |---|---|---|
+   | `MONGODB_URI` | Ya | URI MongoDB |
+   | `NEXTAUTH_SECRET` | Ya | Secret untuk NextAuth |
+   | `NEXTAUTH_URL` | Ya | Contoh `http://localhost:3000` |
+   | `BLOB_READ_WRITE_TOKEN` | Ya | Token Vercel Blob untuk upload |
+   | `EMAIL_SERVER` | Tidak | Konfigurasi SMTP untuk notifikasi pesan |
+   | `EMAIL_FROM` | Tidak | Pengirim notifikasi |
+   | `EMAIL_TO` | Tidak | Penerima notifikasi |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Jalankan server:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm run dev
+   ```
 
-## Deploy on Vercel
+## Seed dan admin
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `scripts/seed.ts` menghapus seluruh data dan mengisi data contoh. **Jangan jalankan di production.** Butuh `SEED_ADMIN_PASSWORD` (minimal 12 karakter).
+- `scripts/set-admin-password.ts` mengganti password admin. Butuh `ADMIN_NEW_PASSWORD`.
+- `scripts/seed-tahap3.ts` menambahkan setting dan sertifikat yang belum ada.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Dokumentasi
+
+- API: lihat [`docs/API.md`](docs/API.md)
+
+## Deploy
+
+Deploy otomatis lewat Vercel. Setiap push ke branch menghasilkan Preview, dan merge ke `main` menghasilkan Production.

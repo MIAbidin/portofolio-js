@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { CV_LABELS } from '@/lib/cv-labels';
 
 type Lang = 'en' | 'id';
 
@@ -64,13 +65,13 @@ const UI: Record<Lang, {
 }> = {
   en: {
     loading: 'Loading CV...', back: 'Back', downloadPdf: 'Download PDF',
-    sections: { summary: 'PROFESSIONAL SUMMARY', education: 'EDUCATION', experience: 'WORK EXPERIENCE', certifications: 'CERTIFICATIONS', projects: 'SELECTED PROJECTS', skills: 'KEY SKILLS', techSkills: 'Technical Skills', softSkills: 'Soft Skills', techStack: 'Tech Stack' },
+    sections: CV_LABELS.en,
     present: 'Present', gpa: 'GPA', github: 'GitHub', demo: 'Demo',
     role: 'IT Support & Full Stack Developer',
   },
   id: {
     loading: 'Memuat CV...', back: 'Kembali', downloadPdf: 'Unduh PDF',
-    sections: { summary: 'RINGKASAN PROFESIONAL', education: 'PENDIDIKAN', experience: 'PENGALAMAN KERJA', certifications: 'SERTIFIKASI', projects: 'PROYEK PILIHAN', skills: 'KEAHLIAN UTAMA', techSkills: 'Keahlian Teknis', softSkills: 'Keahlian Non-Teknis', techStack: 'Teknologi' },
+    sections: CV_LABELS.id,
     present: 'Sekarang', gpa: 'IPK', github: 'GitHub', demo: 'Demo',
     role: 'IT Support & Full Stack Developer',
   },
