@@ -39,10 +39,19 @@ export default function Navbar({ isLight, toggleTheme, gameUnlocked }: NavbarPro
   const [brandSuffix, setBrandSuffix]     = useState('.Dev');
 
   useEffect(() => {
-    setBrandInitials(localStorage.getItem('brand_initials') || 'MIA');
-    setBrandSuffix(localStorage.getItem('brand_suffix')   || '.Dev');
+    fetch('/api/settings')
+      .then(r => r.json())
+      .then(res => {
+        const map: Record<string, string> = {};
+        (res.data || []).forEach((s: { key: string; value: string }) => {
+          map[s.key] = s.value;
+        });
+        if (map.brand_initials) setBrandInitials(map.brand_initials);
+        if (map.brand_suffix)   setBrandSuffix(map.brand_suffix);
+      })
+      .catch(() => {});
   }, []);
-
+  
   const handleLogoClick = (e: React.MouseEvent) => {
     const next = logoClicks + 1;
     setLogoClicks(next);
