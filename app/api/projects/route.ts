@@ -10,9 +10,6 @@ export async function GET(request: NextRequest) {
   try {
     await dbConnect();
     
-    // Debug: Cek apakah Category ter-load
-    console.log('📦 Category model loaded?', !!mongoose.models.Category);
-    
     const { searchParams } = new URL(request.url);
     const categoryId = searchParams.get('categoryId');
     const featured   = searchParams.get('featured');
@@ -42,8 +39,6 @@ export async function GET(request: NextRequest) {
     }
 
     const projects = await q;
-    
-    console.log(`✅ Found ${projects.length} projects`);
 
     return NextResponse.json({ success: true, data: projects });
     

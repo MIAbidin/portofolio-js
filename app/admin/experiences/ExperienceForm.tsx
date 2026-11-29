@@ -119,8 +119,6 @@ function AchievementList({
 
 export default function ExperienceForm({ initialData, mode }: Props) {
   const router = useRouter();
-  // Di ExperienceForm, tepat sebelum useState
-  console.log('RAW initialData:', JSON.stringify(initialData, null, 2));
   const [form, setForm] = useState<ExperienceFormData>({
     ...EMPTY, ...initialData,
     startDate:       toMonthInput(initialData?.startDate),
