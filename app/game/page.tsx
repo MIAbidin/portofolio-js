@@ -55,6 +55,9 @@ export default function GamePage() {
     let score = 0, highScore = parseInt(localStorage.getItem('cmd_hi') || '0');
     let lives = 3, level = 1;
     let frame = 0;
+    let scoreSaved = false;
+    const ac = new AbortController();
+    let levelTimer: ReturnType<typeof setTimeout> | undefined;
 
     const C = {
       bg:'#050811', grid:'rgba(0,217,255,0.03)',
@@ -266,7 +269,8 @@ export default function GamePage() {
     }
 
     function saveLb(){
-      if(score===0) return;
+      if(score===0 || scoreSaved) return;
+      scoreSaved=true;
       let data:LeaderboardEntry[]=JSON.parse(localStorage.getItem('cmd_lb')||'[]');
       data.push({score,level,date:new Date().toLocaleDateString('id')});
       data.sort((a,b)=>b.score-a.score);
@@ -276,7 +280,7 @@ export default function GamePage() {
     }
 
     function startGame(){
-      score=0;lives=3;level=1;
+      score=0;lives=3;level=1;scoreSaved=false;
       player.x=BASE_W/2;player.bullets=[];enemyBullets=[];
       particles=[];floaters=[];ufo=null;ufoTimer=0;
       initEnemies();initBarriers();state=STATE.PLAYING;
