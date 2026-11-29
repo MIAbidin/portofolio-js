@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Skill from '@/models/Skill';
 import { requireAdmin } from '@/lib/auth-guard';
+import { escapeRegex } from '@/lib/utils';
 
 // GET /api/skills/[id]
 export async function GET(
@@ -46,7 +47,7 @@ export async function PUT(
 
     // Check duplicate name (excluding self)
     if (name && name !== existing.name) {
-      const dup = await Skill.findOne({ name: { $regex: new RegExp(`^${name.trim()}$`, 'i') }, _id: { $ne: id } });
+      const dup = await Skill.findOne({ name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, 'i') }, _id: { $ne: id } });
       if (dup) return NextResponse.json({ success: false, error: 'Skill name already exists' }, { status: 409 });
     }
 
