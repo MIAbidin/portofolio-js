@@ -442,7 +442,6 @@ export default function GamePage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
         .game-scanline{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:2;border-radius:8px;}
         .game-crt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.4) 100%);pointer-events:none;z-index:3;border-radius:8px;}
         .pixel-border{box-shadow:0 0 0 1px rgba(0,217,255,0.3),0 0 20px rgba(0,217,255,0.1),inset 0 0 20px rgba(0,0,0,0.5);}
