@@ -15,6 +15,9 @@ import Setting  from '../models/Setting';
 import Message  from '../models/Message';
 
 const MONGODB_URI = process.env.MONGODB_URI;
+if (process.env.ALLOW_SEED !== 'yes') {
+  throw new Error('Seed ditolak. Jalankan dengan ALLOW_SEED=yes hanya di database development.');
+}
 if (!MONGODB_URI) throw new Error('⚠️ MONGODB_URI not found in .env.local');
 
 async function seedDatabase() {
