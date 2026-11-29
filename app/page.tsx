@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence, useScroll, useTransform, useInView } from 'framer-motion';
 import { useTheme } from '@/components/ThemeProvider';
 import LangPickerModal, { type DownloadTarget } from '@/components/LangPickerModal';
+import { escapeHtml } from '@/lib/utils';
 
 // ── Types ──────────────────────────────────────────────
 interface Project { _id: string; title: string; slug: string; techStack: string[]; githubUrl?: string; demoUrl?: string; isFeatured: boolean; imagePath: string; shortDescription?: string; }
@@ -164,11 +165,11 @@ export default function HomePage() {
     if (!isDataLoaded) return;
     setTermLines([
       { text: '<span class="term-cyber">$</span> whoami', type: '' },
-      { text: settings.hero_title || 'Operator', type: '' },
+      { text: escapeHtml(settings.hero_title || 'Operator'), type: '' },
       { text: '<span class="term-cyber">$</span> cat skills.txt', type: '' },
-      ...skills.slice(0, 4).map(s => ({ text: `  <span style="color:#7c3aed">▸</span> ${s.name}`, type: '' })),
+      ...skills.slice(0, 4).map(s => ({ text: `  <span style="color:#7c3aed">▸</span> ${escapeHtml(s.name)}`, type: '' })),
       { text: '<span class="term-cyber">$</span> git log --oneline -3', type: '' },
-      ...projects.slice(0, 3).map((p, i) => ({ text: `<span style="color:#f59e0b">${String(i+1).padStart(7,'0')}</span> ${p.title}`, type: '' })),
+      ...projects.slice(0, 3).map((p, i) => ({ text: `<span style="color:#f59e0b">${String(i+1).padStart(7,'0')}</span> ${escapeHtml(p.title)}`, type: '' })),
     ]);
   }, [isDataLoaded, skills, projects, settings.hero_title]);
 
@@ -182,9 +183,9 @@ export default function HomePage() {
       '  <span class="term-info">clear</span>     — wipe terminal',
       '  <span class="term-info">matrix</span>    — enter the simulation',
       '  <span class="term-warn">// There are hidden commands...</span>'],
-    whoami: () => [`<span class="term-white">${settings.hero_title || 'Operator'}</span>`, '<span class="term-dim">uid=1000(operator) groups=1000(admin)</span>'],
-    skills: () => skills.length > 0 ? skills.slice(0,6).map(s => `  <span class="term-purple">▸</span> ${s.name}`) : ['<span class="term-dim">No skills found.</span>'],
-    projects: () => projects.length > 0 ? projects.slice(0,4).map((p,i) => `<span class="term-yellow">${String(i+1).padStart(7,'0')}</span> ${p.title}`) : ['<span class="term-dim">No projects found.</span>'],
+    whoami: () => [`<span class="term-white">${escapeHtml(settings.hero_title || 'Operator')}</span>`, '<span class="term-dim">uid=1000(operator) groups=1000(admin)</span>'],
+    skills: () => skills.length > 0 ? skills.slice(0,6).map(s => `  <span class="term-purple">▸</span> ${escapeHtml(s.name)}`) : ['<span class="term-dim">No skills found.</span>'],
+    projects: () => projects.length > 0 ? projects.slice(0,4).map((p,i) => `<span class="term-yellow">${String(i+1).padStart(7,'0')}</span> ${escapeHtml(p.title)}`) : ['<span class="term-dim">No projects found.</span>'],
     contact: () => [`<span class="term-success">→ ${settings.contact_email || 'No email'}</span>`, `<span class="term-success">→ ${settings.contact_phone || 'No phone'}</span>`],
     ls: () => ['<span class="term-info">portfolio/</span>  <span class="term-info">skills/</span>  <span class="term-success">README.md</span>  <span class="term-error">.secrets</span>  <span class="term-warn">.easter_egg</span>'],
     date: () => [new Date().toString()],
@@ -197,7 +198,7 @@ export default function HomePage() {
     vim: () => ['<span class="term-warn">Entering vim... good luck escaping.</span>'],
     exit: () => ['<span class="term-warn">There is no escape from this portfolio. 😈</span>'],
     '.easter_egg': () => ['<span class="term-warn">🥚 EASTER EGG FOUND!</span>', 'Have you tried the Konami Code? ↑↑↓↓←→←→BA'],
-    echo: (args) => [args.join(' ') || ''],
+    echo: (args) => [escapeHtml(args.join(' ')) || ''],
     clear: () => [],
   }), [skills, projects, settings]);
 
@@ -287,7 +288,7 @@ export default function HomePage() {
     if (!trimmed) return;
     setCmdHistory(h => [raw, ...h]);
     setHistIndex(-1);
-    addLines([`<span style="color:#00d9ff">$</span> ${raw}`]);
+    addLines([`<span style="color:#00d9ff">$</span> ${escapeHtml(raw)}`]);
     if (trimmed === 'clear') { setTermLines([]); return; }
     if (trimmed === 'matrix') { setShowMatrix(true); addLines(['<span style="color:#34d399">Entering the Matrix...</span>']); return; }
     if (trimmed === 'open sesame') { setTimeout(() => setShowPuzzle(true), 400); addLines(['<span style="color:#fbbf24">⚡ ENCRYPTED SEQUENCE DETECTED</span>']); return; }
@@ -300,7 +301,7 @@ export default function HomePage() {
       const lines = Array.isArray(result) ? result : [result];
       if (lines.length > 0) addLines(lines);
     } else {
-      addLines([`<span style="color:#f87171">command not found: ${raw.split(' ')[0]}</span>`, `<span style="color:#475569">// type 'help' for commands</span>`]);
+      addLines([`<span style="color:#f87171">command not found: ${escapeHtml(raw.split(' ')[0])}</span>`, `<span style="color:#475569">// type 'help' for commands</span>`]);
     }
   };
 
