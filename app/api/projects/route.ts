@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const categoryId = searchParams.get('categoryId');
     const featured   = searchParams.get('featured');
+    const slug       = searchParams.get('slug');
     const limit      = parseInt(searchParams.get('limit') ?? '0');
 
     const query: Record<string, unknown> = {};
@@ -26,6 +27,10 @@ export async function GET(request: NextRequest) {
     
     if (featured === 'true') {
       query.isFeatured = true;
+    }
+
+    if (slug) {
+      query.slug = slug;
     }
 
     let q = Project.find(query)
