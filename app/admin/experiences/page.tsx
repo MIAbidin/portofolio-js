@@ -12,8 +12,8 @@ interface Experience {
   location?:      string;
   startDate:      string;
   endDate?:       string | null;
-  description_en: string;
-  achievements_en: string[];
+  description:    string;
+  achievements:   string[];
   order:          number;
 }
 
@@ -216,7 +216,7 @@ export default function ExperiencesPage() {
                       </tr>
                     ) : rows.map(exp => {
                       const end = fmtDate(exp.endDate);
-                      const hasEN = !!(exp.description_en || (exp.achievements_en?.length > 0 && exp.achievements_en[0]));
+                      const hasEN = !!(exp.description || (exp.achievements?.length > 0 && exp.achievements[0]));
                       return (
                         <tr key={exp._id}>
                           {/* Order */}
