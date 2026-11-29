@@ -152,6 +152,8 @@ export default function HomePage() {
       } catch (err) {
         console.error('Fetch error:', err);
         setTermLines(prev => [...prev, { text: '<span class="term-error">ERR: Database connection failed.</span>', type: '' }]);
+        // Jangan biarkan layar loading selamanya: tampilkan halaman dengan data default
+        setIsDataLoaded(true);
       }
     };
     fetchAllData();
