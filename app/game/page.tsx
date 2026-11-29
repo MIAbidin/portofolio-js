@@ -299,23 +299,26 @@ export default function GamePage() {
 
     gameRef.current={start:startGame,restart:restartGame,pause:togglePause};
 
-    canvas.addEventListener('click',()=>{if(state===STATE.MENU||state===STATE.GAMEOVER||state===STATE.WIN)startGame();});
+    canvas.addEventListener('click',()=>{if(state===STATE.MENU||state===STATE.GAMEOVER||state===STATE.WIN)startGame();},{signal:ac.signal});
 
     // Mobile touch
     const btnLeft  = document.getElementById('btn-left');
     const btnRight = document.getElementById('btn-right');
     const btnFire  = document.getElementById('btn-fire');
+    const touchOpt = { signal: ac.signal, passive: false } as AddEventListenerOptions;
+    const clickOpt = { signal: ac.signal };
+
     function addHold(el:HTMLElement|null,setFn:(v:boolean)=>void){
       if(!el) return;
-      el.addEventListener('touchstart',e=>{e.preventDefault();setFn(true);},{passive:false});
-      el.addEventListener('touchend',  e=>{e.preventDefault();setFn(false);},{passive:false});
-      el.addEventListener('mousedown', ()=>setFn(true));
-      el.addEventListener('mouseup',   ()=>setFn(false));
+      el.addEventListener('touchstart',e=>{e.preventDefault();setFn(true);},touchOpt);
+      el.addEventListener('touchend',  e=>{e.preventDefault();setFn(false);},touchOpt);
+      el.addEventListener('mousedown', ()=>setFn(true),clickOpt);
+      el.addEventListener('mouseup',   ()=>setFn(false),clickOpt);
     }
     addHold(btnLeft, v=>touchLeft=v);
     addHold(btnRight,v=>touchRight=v);
-    btnFire?.addEventListener('touchstart',e=>{e.preventDefault();handleFire();},{passive:false});
-    btnFire?.addEventListener('click',handleFire);
+    btnFire?.addEventListener('touchstart',e=>{e.preventDefault();handleFire();},touchOpt);
+    btnFire?.addEventListener('click',handleFire,clickOpt);
 
     // ── Update ──
     function update(){
@@ -379,7 +382,7 @@ export default function GamePage() {
           return !hit;
         });
       }
-      if(alive.length===0){explode(BASE_W/2,BASE_H/2,C.cyan,30);setTimeout(nextLevel,1200);state=STATE.WIN;}
+      if(alive.length===0){explode(BASE_W/2,BASE_H/2,C.cyan,30);levelTimer=setTimeout(nextLevel,1200);state=STATE.WIN;}
       updateParticles();updateFloaters();
       if(frame%10===0){updateSidebar();if(score>highScore)highScore=score;}
     }
@@ -419,6 +422,8 @@ export default function GamePage() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      ac.abort();
+      clearTimeout(levelTimer);
       window.removeEventListener('resize',resize);
       document.removeEventListener('keydown',handleKeyDown);
       document.removeEventListener('keyup',handleKeyUp);
