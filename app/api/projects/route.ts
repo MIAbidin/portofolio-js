@@ -74,6 +74,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, data: project }, { status: 201 });
   } catch (error) {
     console.error('❌ Error creating project:', error);
+    if ((error as any)?.code === 11000) {
+      return NextResponse.json(
+        { success: false, error: 'Slug sudah dipakai, gunakan slug lain' },
+        { status: 409 }
+      );
+    }
     
     return NextResponse.json(
       { success: false, error: 'Failed to create project' },

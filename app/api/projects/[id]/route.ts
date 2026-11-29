@@ -78,7 +78,13 @@ export async function PUT(
     }
 
     return NextResponse.json({ success: true, data: project });
-  } catch {
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        { success: false, error: 'Slug sudah dipakai, gunakan slug lain' },
+        { status: 409 }
+      );
+    }
     return NextResponse.json({ success: false, error: 'Failed to update project' }, { status: 500 });
   }
 }
