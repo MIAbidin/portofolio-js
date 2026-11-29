@@ -1186,7 +1186,11 @@ export default function HomePage() {
                     transition={{ duration:0.5, delay:(i % 3) * 0.1 }}
                     className="card" style={{ overflow:'hidden', display:'flex', flexDirection:'column' }}>
                     <div style={{ position:'relative', height:'clamp(160px,25vw,200px)', overflow:'hidden' }}>
-                      <Image src={project.imagePath} alt={project.title} fill style={{ objectFit:'cover' }} />
+                      {project.imagePath ? (
+                        <Image src={project.imagePath} alt={project.title} fill style={{ objectFit:'cover' }} />
+                      ) : (
+                        <div style={{ position:'absolute', inset:0, background:'linear-gradient(135deg,#0d1229,#151b3b)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'DM Mono,monospace', color:'rgba(0,217,255,0.2)', fontSize:'2rem' }}>{'{ }'}</div>
+                      )}
                       <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top,rgba(10,14,39,0.8),transparent)' }} />
                       {project.isFeatured && (
                         <div style={{ position:'absolute', top:12, right:12, background:'rgba(0,217,255,0.15)', border:'1px solid rgba(0,217,255,0.3)', color:cyber, fontFamily:'DM Mono,monospace', fontSize:10, padding:'4px 10px', letterSpacing:'0.1em' }}>FEATURED</div>
