@@ -462,7 +462,7 @@ export default function AdminLayout({
                 {session?.user?.name ?? 'Admin'}
               </div>
               <button
-                onClick={() => signOut({ callbackUrl: '/login' })}
+                onClick={() => signOut({ callbackUrl: '/admin/login' })
                 style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.7rem', color: '#475569', background: 'none', border: 'none', cursor: 'pointer', padding: 0, transition: 'color 0.2s' }}
                 onMouseOver={e => (e.currentTarget.style.color = '#f87171')}
                 onMouseOut={e => (e.currentTarget.style.color = '#475569')}
