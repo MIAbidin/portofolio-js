@@ -3,6 +3,7 @@
  * CV PDF download — inline generation, works on Vercel serverless.
  */
 
+import { CV_LABELS } from '@/lib/cv-labels';
 import { loadPortfolioData } from '@/lib/portfolio-data';
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const lang   = (searchParams.get('lang') === 'id' ? 'id' : 'en') as 'en' | 'id';
-    const labels = SECTION_LABELS[lang];
+    const labels = CV_LABELS[lang];
     const isID   = lang === 'id';
 
     await dbConnect();
