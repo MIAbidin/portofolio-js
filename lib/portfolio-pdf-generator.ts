@@ -356,7 +356,7 @@ export function generatePortfolioPdfBuffer(data: PortfolioPdfPayload): Promise<U
     });
 
     const CY = u(4.25);
-    fit(L.certs ?? '', u(0.4), CY, u(6.5), u(0.27), { font: 'Helvetica-Bold', size: 12, min: 9 });
+    fit(lang === 'id' ? 'Sertifikasi' : 'Certifications', u(0.4), CY, u(6.5), u(0.27), { font: 'Helvetica-Bold', size: 12, min: 9 });    
     rule(u(0.4), CY + u(0.29), u(6.5), C.yellow, 0.3);
     certs.slice(0, 4).forEach((c, i) => {
       const cy = CY + u(0.37) + i * u(0.22);
@@ -366,7 +366,7 @@ export function generatePortfolioPdfBuffer(data: PortfolioPdfPayload): Promise<U
     });
 
     const eduYear = edus[0]?.end_date ? String(new Date(edus[0].end_date).getUTCFullYear()) : '';
-    line(X.gpa === 'IPK' ? 'IPK' : 'GPA', u(7.2), u(0.6), u(2.6), 11, { font: 'Courier', color: C.deep, align: 'center', spacing: 3 });
+    line(X.gpa, u(7.2), u(0.6), u(2.6), 11, { font: 'Courier', color: C.deep, align: 'center', spacing: 3 });
     fit(statGpa, u(7.2), u(0.88), u(2.6), u(0.9), { font: 'Helvetica-Bold', size: 58, min: 24, color: C.green, align: 'center' });
     line('/ 4.00', u(7.2), u(1.78), u(2.6), 13, { font: 'Courier', color: C.deep, align: 'center' });
     rule(u(7.4), u(2.17), u(2.2), C.green, 0.4);
