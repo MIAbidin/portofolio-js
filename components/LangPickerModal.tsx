@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export type DownloadTarget = 'cv' | null;
+export type DownloadTarget = 'cv' | 'portfolio' | null;
 
 interface Props {
   target: DownloadTarget;
@@ -20,8 +20,9 @@ const LABELS = {
   id: { lang: 'Indonesia', desc: 'Unduh dalam Bahasa Indonesia' },
 };
 
-const ENDPOINTS: Record<'cv', Record<'en' | 'id', string>> = {
-  cv: { en: '/api/cv/download?lang=en', id: '/api/cv/download?lang=id' },
+const ENDPOINTS: Record<'cv' | 'portfolio', Record<'en' | 'id', string>> = {
+  cv:        { en: '/api/cv/download?lang=en',        id: '/api/cv/download?lang=id' },
+  portfolio: { en: '/api/portfolio/download/pdf?lang=en', id: '/api/portfolio/download/pdf?lang=id' },
 };
 
 export default function LangPickerModal({ target, onClose }: Props) {
@@ -82,7 +83,7 @@ export default function LangPickerModal({ target, onClose }: Props) {
                   // SELECT LANGUAGE
                 </div>
                 <div style={{ fontSize: 18, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em' }}>
-                  {'📄 Download CV'}
+                  {target === 'cv' ? '📄 Download CV' : '📘 Download Portfolio PDF'}
                 </div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
                   Choose your preferred language for this document
