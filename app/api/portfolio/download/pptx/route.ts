@@ -12,8 +12,12 @@ import Experience from '@/models/Experience';
 import Setting from '@/models/Setting';
 import { generatePptxBuffer, type PptxPayload } from '@/lib/pptx-generator';
 import { getPptxLabels, type Lang } from '@/lib/pptx-labels';
+import { requireAdmin } from '@/lib/auth-guard';
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const lang: Lang =
       new URL(request.url).searchParams.get('lang') === 'id' ? 'id' : 'en';
