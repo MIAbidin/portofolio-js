@@ -17,7 +17,8 @@ const UserSchema = new Schema(
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: 6,
+      // Nilai ini adalah hash bcrypt (selalu ~60 karakter), jadi validasi panjang
+      // password asli dilakukan di script/endpoint sebelum hashing.
     },
   },
   {

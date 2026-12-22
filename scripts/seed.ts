@@ -47,7 +47,7 @@ async function seedDatabase() {
     const hashedPassword = await bcrypt.hash(seedPassword, 12);
     const user = await User.create({
       name: 'Admin', email: 'admin@portfolio.com',
-      password: hashedPassword, role: 'admin',
+      password: hashedPassword,
     });
     console.log(`✅ Created user: ${user.email}\n`);
 

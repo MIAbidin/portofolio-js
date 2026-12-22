@@ -13,26 +13,6 @@ import ExperienceModel from '@/models/Experience';
 import SettingModel from '@/models/Setting';
 import { generateCvBuffer, type CvPayload } from '@/lib/cv-generator';
 
-// ── Bilingual section labels ──────────────────────────────────────────────────
-const SECTION_LABELS = {
-  en: {
-    summary: 'PROFESSIONAL SUMMARY', education: 'EDUCATION',
-    experience: 'WORK EXPERIENCE', certifications: 'CERTIFICATIONS',
-    projects: 'SELECTED PROJECTS', skills: 'KEY SKILLS',
-    techSkills: 'Technical Skills', softSkills: 'Soft Skills',
-    techStack: 'Tech Stack', present: 'Present',
-    gpa: 'GPA', github: 'GitHub', demo: 'Demo',
-  },
-  id: {
-    summary: 'RINGKASAN PROFESIONAL', education: 'PENDIDIKAN',
-    experience: 'PENGALAMAN KERJA', certifications: 'SERTIFIKASI',
-    projects: 'PROYEK PILIHAN', skills: 'KEAHLIAN UTAMA',
-    techSkills: 'Keahlian Teknis', softSkills: 'Keahlian Non-Teknis',
-    techStack: 'Teknologi', present: 'Sekarang',
-    gpa: 'IPK', github: 'GitHub', demo: 'Demo',
-  },
-};
-
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);

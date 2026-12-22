@@ -13,9 +13,9 @@ export interface ISetting extends Document {
 
 const SettingSchema = new Schema<ISetting>(
   {
-    key:      { type: String, required: true, unique: true },
+    key:      { type: String, required: true, unique: true, trim: true },
     type:     { type: String, default: 'text' },
-    value:    { type: String, required: true },
+    value:    { type: String, default: '' },
     value_id: { type: String, default: '' },
   },
   { timestamps: true }

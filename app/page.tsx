@@ -186,7 +186,10 @@ export default function HomePage() {
     whoami: () => [`<span class="term-white">${escapeHtml(settings.hero_title || 'Operator')}</span>`, '<span class="term-dim">uid=1000(operator) groups=1000(admin)</span>'],
     skills: () => skills.length > 0 ? skills.slice(0,6).map(s => `  <span class="term-purple">▸</span> ${escapeHtml(s.name)}`) : ['<span class="term-dim">No skills found.</span>'],
     projects: () => projects.length > 0 ? projects.slice(0,4).map((p,i) => `<span class="term-yellow">${String(i+1).padStart(7,'0')}</span> ${escapeHtml(p.title)}`) : ['<span class="term-dim">No projects found.</span>'],
-    contact: () => [`<span class="term-success">→ ${settings.contact_email || 'No email'}</span>`, `<span class="term-success">→ ${settings.contact_phone || 'No phone'}</span>`],
+    contact: () => [
+      `<span class="term-success">→ ${escapeHtml(settings.contact_email || 'No email')}</span>`,
+      `<span class="term-success">→ ${escapeHtml(settings.contact_phone || 'No phone')}</span>`,
+    ],
     ls: () => ['<span class="term-info">portfolio/</span>  <span class="term-info">skills/</span>  <span class="term-success">README.md</span>  <span class="term-error">.secrets</span>  <span class="term-warn">.easter_egg</span>'],
     date: () => [new Date().toString()],
     uname: () => ['MIA.Dev v2.0.0 Portfolio-OS x86_64 Next.js'],
