@@ -990,7 +990,7 @@ export default function HomePage() {
                 <motion.div className="hero-actions" variants={{ hidden:{opacity:0,y:16}, visible:{opacity:1,y:0} }}>
                   <button onClick={() => setDownloadTarget('cv')} className="btn-primary">
                     <svg width={14} height={14} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                    Download CV
+                    {s.hero_cta_text || 'Download CV'}
                   </button>
                   <button onClick={() => setDownloadTarget('portfolio')} className="btn-ghost">
                     <svg width={13} height={13} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1047,7 +1047,9 @@ export default function HomePage() {
             <div style={{ maxWidth:1280, margin:'0 auto' }}>
               <RevealSection style={{ marginBottom:'clamp(28px,6vh,56px)' }}>
                 <div className="section-tag" style={{ marginBottom:12 }}>About Me</div>
-                <h2 className="section-h2">About <span style={{ color:cyber }}>Me</span></h2>
+                <h2 className="section-h2">
+                  {s.about_title || 'About'} <span style={{ color:cyber }}>Me</span>
+                </h2>
               </RevealSection>
 
               <div className="about-grid">
